@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant browser
+    participant server
+    
+    activate browser
+    browser->>server: POST https://studies.cs.helsinki.fi/exampleapp/new_note
+    deactivate browser
+    
+    
+    browser-->>server: GET https://studies.cs.helsinki.fi/exampleapp/notes
+    activate server
+    server-->>browser: HTML document
+    deactivate server
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.css
+    activate server
+    server-->>browser: CSS file
+    deactivate server
+    
+
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.js
+    activate server
+    server-->>browser: JavaScript File
+    deactivate server
+
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.js
+    activate server
+    server-->>browser: the JavaScript file
+    deactivate server
+
+    Note over server,browser:  execute the JavaScript code that fetches the JSON from the server
+
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
+    activate server
+    server-->>browser: [{content: "testi", date: "2026-10-30T05:55:27.121Z"}, ... ]
+    deactivate server
