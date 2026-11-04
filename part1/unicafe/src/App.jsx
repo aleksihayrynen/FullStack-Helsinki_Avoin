@@ -12,23 +12,46 @@ const Feedback = ({ handleGood, handleNeutral, handleBad }) => {
   )
 }
 
+const StatisticLine = ({ text, value }) => (
+  <tr>
+    <td>{text}</td>
+    <td>{value}</td>
+  </tr>
+)
+
 const Statistics = ({ good, neutral, bad }) => {
   const total = good + neutral + bad
+  let positive_ratio = 0
   let average = 0
 
   if (total !== 0) {
     average = (good - bad) / total
-  }
+    positive_ratio = ((good/total)*100)
 
-  return (
+    return (
     <div>
       <h1>Statistics</h1>
-      <p> good {good}</p>
-      <p> neutral {neutral}</p>
-      <p> bad {bad}</p>
-      <p> average {average}</p>
+      <table>
+        <tbody>
+          <StatisticLine text="good" value={good} />
+          <StatisticLine text="neutral" value={neutral} />
+          <StatisticLine text="bad" value={bad} />
+          <StatisticLine text="total" value={total} />
+          <StatisticLine text="average" value={average} />
+          <StatisticLine text="positive" value={positive_ratio + ' %'} />
+        </tbody>
+      </table>
     </div>
+
   )
+  }
+  else{
+    return(
+      <h1>No feedback yet!</h1>
+    ) 
+  }
+
+
 }
 
 const Button = ({ onClick, text }) => <button onClick={onClick} >{text}</button>
