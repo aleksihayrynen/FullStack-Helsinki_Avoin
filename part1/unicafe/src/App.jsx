@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-
 const Feedback = ({ handleGood, handleNeutral, handleBad }) => {
   return (
     <div>
@@ -11,6 +10,13 @@ const Feedback = ({ handleGood, handleNeutral, handleBad }) => {
     </div>
   )
 }
+
+const StatisticLine = ({ text, value }) => (
+  <div>
+    <p>{text} {value}</p>
+  </div>
+)
+
 
 const Statistics = ({ good, neutral, bad }) => {
   const total = good + neutral + bad
@@ -24,13 +30,12 @@ const Statistics = ({ good, neutral, bad }) => {
     return (
       <div>
         <h1>Statistics</h1>
-        <p> good {good}</p>
-        <p> neutral {neutral}</p>
-        <p> bad {bad}</p>
-        <p> total {total}</p>
-        <p> average {average}</p>
-        <p> positive {positive_rate}%</p>
-
+        <StatisticLine text="good" value={good} />
+        <StatisticLine text="neutral" value={neutral} />
+        <StatisticLine text="bad" value={bad} />
+        <StatisticLine text="total" value={total} />
+        <StatisticLine text="average" value={average} />
+        <StatisticLine text="positive" value={positive_rate + '%'} />
       </div>
     )
   }
@@ -39,8 +44,6 @@ const Statistics = ({ good, neutral, bad }) => {
       <div>
         <h1>Statistics</h1>
         <p> No feedback given</p>
-
-
       </div>
     )
   }
