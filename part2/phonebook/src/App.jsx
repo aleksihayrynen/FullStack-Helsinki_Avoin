@@ -1,6 +1,10 @@
 import { useState } from 'react'
 
-
+const Person = ({ person }) => {
+  return (
+    <li>{person.name}</li>
+  )
+}
 
 const App = () => {
 
@@ -8,11 +12,7 @@ const App = () => {
     { name: 'Arto Hellas' }
   ])
 
-  const Person = ({ person }) => {
-    return (
-      <li>{person.name}</li>
-    )
-  }
+
 
   const [newName, setNewName] = useState('')
 
