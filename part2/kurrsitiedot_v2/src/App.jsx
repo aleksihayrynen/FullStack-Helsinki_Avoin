@@ -29,7 +29,7 @@ const Part = (props) => {
 }
 
 const Course = ({ course }) => {
-  // console.log(course)
+  console.log(course)
   return (
     <div>
       <Header title={course.name} ></Header>
@@ -40,14 +40,21 @@ const Course = ({ course }) => {
 }
 
 const Total = ({ course }) => {
-  let sum = 0
-  for (const part of course.parts) {
-    sum += part.exercises
-  }
+
+  // console.log(course.parts[0].exercises)
+  let startingValue = 0
+
+  const sumWithInitial = course.parts.reduce((accumulator, currentValue) => {  //accumalator = sum, currentValue is the sum of the part
+    // console.log('accumalator:', accumulator, 'currentvalue:', currentValue)
+    return accumulator + currentValue.exercises
+  }, startingValue)
+
+
+
 
   return (
     <div>
-      <p>Number of exercises {sum}</p>
+      <p>Number of exercises {sumWithInitial}</p>
     </div>
   )
 }
@@ -56,34 +63,58 @@ const Total = ({ course }) => {
 
 
 const App = () => {
-  const course = {
-    name: 'Half Stack application development',
-    id: 1,
-    parts: [
-      {
-        name: 'Fundamentals of React',
-        exercises: 10,
-        id: 1
-      },
-      {
-        name: 'Using props to pass data',
-        exercises: 7,
-        id: 2
-      },
-      {
-        name: 'State of a component',
-        exercises: 14,
-        id: 3
-      },
-      {
-        name: 'Testi',
-        exercises: 100,
-        id: 4
-      }
-    ]
-  }
+  const courses = [
+    {
+      name: 'Half Stack application development',
+      id: 1,
+      parts: [
+        {
+          name: 'Fundamentals of React',
+          exercises: 10,
+          id: 1
+        },
+        {
+          name: 'Using props to pass data',
+          exercises: 7,
+          id: 2
+        },
+        {
+          name: 'State of a component',
+          exercises: 14,
+          id: 3
+        },
+        {
+          name: 'Redux',
+          exercises: 11,
+          id: 4
+        }
+      ]
+    },
+    {
+      name: 'Node.js',
+      id: 2,
+      parts: [
+        {
+          name: 'Routing',
+          exercises: 3,
+          id: 1
+        },
+        {
+          name: 'Middlewares',
+          exercises: 7,
+          id: 2
+        }
+      ]
+    }
+  ]
 
-  return <Course course={course} />
+  return (
+    <div>
+      {courses.map(course => (
+        <Course key={course.id} course={course} />
+      ))}
+    </div>
+  )
 }
 
 export default App
