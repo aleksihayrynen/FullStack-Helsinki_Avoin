@@ -34,22 +34,23 @@ const Course = ({ course }) => {
     <div>
       <Header title={course.name} ></Header>
       <Content course={course}></Content>
+      <Total course={course}></Total>
     </div>
   )
 }
 
-// const Total = (props) => {
-//   let sum = 0
-//   for (const part of props.course.parts) {
-//     sum += part.exercises
-//   }
+const Total = ({ course }) => {
+  let sum = 0
+  for (const part of course.parts) {
+    sum += part.exercises
+  }
 
-//   return (
-//     <div>
-//       <p>Number of exercises {sum}</p>
-//     </div>
-//   )
-// }
+  return (
+    <div>
+      <p>Number of exercises {sum}</p>
+    </div>
+  )
+}
 
 
 
