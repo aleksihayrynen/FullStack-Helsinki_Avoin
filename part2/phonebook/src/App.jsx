@@ -3,10 +3,10 @@ import axios from 'axios'
 
 const Person = ({ person }) => <li>{person.name} {person.number}</li>
 
-const Filter = ({ filter, handleFilterChange }) => {
+const Filter = ({ newFilter, handleFilterChange }) => {
   return (
     <div>
-      filter shown with <input value={filter} onChange={handleFilterChange} />
+      filter shown with <input value={newFilter} onChange={handleFilterChange} />
     </div>
   )
 }
@@ -49,12 +49,7 @@ const Persons = ({ personsToShow }) => {
 }
 
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: 'Arto Hellas', number: '040-123456' },
-    { name: 'Ada Lovelace', number: '39-44-5323523' },
-    { name: 'Dan Abramov', number: '12-43-234345' },
-    { name: 'Mary Poppendieck', number: '39-23-6423122' }
-  ])
+  const [persons, setPersons] = useState([])
 
   const hook = () => {
     console.log('effect')
@@ -67,6 +62,16 @@ const App = () => {
   }
 
   useEffect(hook, [])
+
+  const addToServer = (object) => {
+    console.log("object on:", object)
+    axios
+      .post('http://localhost:3001/persons', object)
+      .then(response => {
+        setPersons(prev => prev.concat(response.data))
+      })
+  }
+
 
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
@@ -83,13 +88,13 @@ const App = () => {
 
   const formSubmit = (event) => {
     event.preventDefault()
+    const addPerson = { name: newName, number: newNumber }
 
     if (persons.some(person => person.name === newName)) {
       alert(`${newName} is already added to phonebook`)
       return
     }
-
-    setPersons(persons.concat({ name: newName, number: newNumber }))
+    addToServer(addPerson)
     setNewName('')
     setNewNumber('')
     setNewFilter('')
@@ -100,15 +105,15 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
-      <Filter newFilter={newFilter} handleFilterChange={handleFilterChange} ></Filter>
+      <Filter newFilter={newFilter} handleFilterChange={handleFilterChange} />
       <PersonForm
         formsubmit={formSubmit}
         newName={newName}
         nameInputChange={handleInputChange}
         newNumber={newNumber}
-        numberInputChange={handleNumberInputChange} >
-      </PersonForm>
-      <Persons personsToShow={personsToShow}></Persons>
+        numberInputChange={handleNumberInputChange}
+      />
+      <Persons personsToShow={personsToShow} />
     </div>
   )
 }
