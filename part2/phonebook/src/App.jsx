@@ -1,5 +1,5 @@
 import { Component, useState, useEffect } from 'react'
-import axios from 'axios'
+import databaseservice from './services/databaseservice'
 
 const Person = ({ person }) => <li>{person.name} {person.number}</li>
 
@@ -51,28 +51,6 @@ const Persons = ({ personsToShow }) => {
 const App = () => {
   const [persons, setPersons] = useState([])
 
-  const hook = () => {
-    console.log('effect')
-    axios
-      .get('http://localhost:3001/persons')
-      .then(response => {
-        console.log(response.data)
-        setPersons(response.data)
-      })
-  }
-
-  useEffect(hook, [])
-
-  const addToServer = (object) => {
-    console.log("object on:", object)
-    axios
-      .post('http://localhost:3001/persons', object)
-      .then(response => {
-        setPersons(prev => prev.concat(response.data))
-      })
-  }
-
-
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [newFilter, setNewFilter] = useState('')
@@ -82,22 +60,41 @@ const App = () => {
   const handleFilterChange = (event) => setNewFilter(event.target.value)
 
 
+  const getPersonList = () => {
+    databaseservice
+      .getAll()
+      .then(data => {
+        setPersons(data)
+      })
+  }
+
+  useEffect(getPersonList, [])
+
+  const addPerson = (person) => {
+    databaseservice.create(person)
+      .then(data => {
+        setPersons(prev => prev.concat(data))
+        setNewName('')
+        setNewNumber('')
+        setNewFilter('')
+      })
+  }
+
+
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(newFilter.toLowerCase())
   )
 
   const formSubmit = (event) => {
     event.preventDefault()
-    const addPerson = { name: newName, number: newNumber }
+    const personObject = { name: newName, number: newNumber }
 
     if (persons.some(person => person.name === newName)) {
       alert(`${newName} is already added to phonebook`)
       return
     }
-    addToServer(addPerson)
-    setNewName('')
-    setNewNumber('')
-    setNewFilter('')
+    addPerson(personObject)
+
   }
 
 
