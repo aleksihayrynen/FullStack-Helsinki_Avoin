@@ -1,5 +1,6 @@
 import { Component, useState, useEffect } from 'react'
 import databaseservice from './services/databaseservice'
+import Notification from './components/Notification'
 
 
 const Person = ({ person, onDelete }) => (
@@ -61,6 +62,7 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [newFilter, setNewFilter] = useState('')
+  const [errorMessage, setErrorMessage] = useState('some error happened...')
 
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(newFilter.toLowerCase())
@@ -97,6 +99,13 @@ const App = () => {
         setNewName('')
         setNewNumber('')
         setNewFilter('')
+
+        setErrorMessage(
+          `'${person.name}' was added`
+        )
+        setTimeout(() => {
+          setErrorMessage(null)
+        }, 3000)
       })
   }
 
@@ -131,6 +140,8 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={errorMessage} />
+      
       <Filter newFilter={newFilter} handleFilterChange={handleFilterChange} />
       <PersonForm
         formsubmit={formSubmit}
