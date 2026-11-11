@@ -1,6 +1,7 @@
 import { Component, useState, useEffect } from 'react'
 import databaseservice from './services/databaseservice'
 import Notification from './components/Notification'
+import './index.css'
 
 
 const Person = ({ person, onDelete }) => (
@@ -62,7 +63,7 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [newFilter, setNewFilter] = useState('')
-  const [errorMessage, setErrorMessage] = useState('some error happened...')
+  const [notification, setNotification] = useState({ message: null, type: null })
 
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(newFilter.toLowerCase())
@@ -71,6 +72,13 @@ const App = () => {
   const handleInputChange = (event) => setNewName(event.target.value)
   const handleNumberInputChange = (event) => setNewNumber(event.target.value)
   const handleFilterChange = (event) => setNewFilter(event.target.value)
+
+  const showNotification = (message, type) => {
+    setNotification({ message, type })
+    setTimeout(() => {
+      setNotification({ message: null, type: null })
+    }, 3000)
+  }
 
 
   const getPersonList = () => {
@@ -89,9 +97,18 @@ const App = () => {
         .deleteObject(id)
         .then(() => {
           setPersons(prev => prev.filter(person => person.id !== id))
+          showNotification(`Deleted ${name}`, 'error')
+        })
+        .catch(error => {
+          showNotification(
+            `Information of ${name} has already been removed from server`,
+            'error'
+          )
+          setPersons(prev => prev.filter(person => person.id !== id))
         })
     }
   }
+
   const addPerson = (person) => {
     databaseservice.create(person)
       .then(data => {
@@ -99,49 +116,52 @@ const App = () => {
         setNewName('')
         setNewNumber('')
         setNewFilter('')
-
-        setErrorMessage(
-          `'${person.name}' was added`
-        )
-        setTimeout(() => {
-          setErrorMessage(null)
-        }, 3000)
+        showNotification(`Added ${data.name}`, 'success')
+      })
+      .catch(error => {
+        showNotification(`Could not add ${person.name}`, 'error')
       })
   }
 
   const updateInfo = (id, replaceObject) => {
     databaseservice.update(id, replaceObject)
-    .then(data => {
-      setPersons(prev => prev.map(person => person.id === id ? data : person))
-      setNewName('')
-      setNewNumber('')
-      setNewFilter('')
-    })
+      .then(data => {
+        setPersons(prev => prev.map(person => person.id === id ? data : person))
+        setNewName('')
+        setNewNumber('')
+        setNewFilter('')
+        showNotification(`Updated ${data.name}`, 'success')
+      })
+      .catch(error => {
+        showNotification(
+          `Information of ${replaceObject.name} has already been removed from server `,
+          'error'
+        )
+        setPersons(prev => prev.filter(person => person.id !== id))
+      })
   }
 
 
- const formSubmit = (event) => {
-  event.preventDefault()
-  const personObject = { name: newName, number: newNumber }
+  const formSubmit = (event) => {
+    event.preventDefault()
+    const personObject = { name: newName, number: newNumber }
+    const existingPerson = persons.find(person => person.name === newName)
 
-  const existingPerson = persons.find(person => person.name === newName)
-
-  if (existingPerson) {
-    if (window.confirm(`${newName} is already added. Do you want to replace the info?`)) {
-      updateInfo(existingPerson.id, personObject)
+    if (existingPerson) {
+      if (window.confirm(`${newName} is already added. Do you want to replace the info?`)) {
+        updateInfo(existingPerson.id, personObject)
+      }
+      return
     }
-    return
+    addPerson(personObject)
   }
-  addPerson(personObject)
-}
 
 
 
   return (
     <div>
       <h2>Phonebook</h2>
-      <Notification message={errorMessage} />
-      
+      <Notification message={notification.message} type={notification.type} />
       <Filter newFilter={newFilter} handleFilterChange={handleFilterChange} />
       <PersonForm
         formsubmit={formSubmit}
