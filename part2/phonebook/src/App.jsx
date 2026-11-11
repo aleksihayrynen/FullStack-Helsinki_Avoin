@@ -1,7 +1,13 @@
 import { Component, useState, useEffect } from 'react'
 import databaseservice from './services/databaseservice'
 
-const Person = ({ person }) => <li>{person.name} {person.number}</li>
+
+const Person = ({ person, onDelete }) => (
+  <li>
+    {person.name} {person.number}
+    <button onClick={() => onDelete(person.id, person.name)}>delete</button>
+  </li>
+)
 
 const Filter = ({ newFilter, handleFilterChange }) => {
   return (
@@ -31,7 +37,7 @@ const PersonForm = ({ formsubmit, newName, nameInputChange, newNumber, numberInp
   )
 }
 
-const Persons = ({ personsToShow }) => {
+const Persons = ({ personsToShow, onDelete }) => {
   return (
     <div>
       <h2>Numbers</h2>
@@ -39,7 +45,7 @@ const Persons = ({ personsToShow }) => {
         : (
           <ul>
             {personsToShow.map(person => (
-              <Person key={person.name} person={person} />
+              <Person key={person.name} person={person} onDelete={onDelete} />
             ))}
           </ul>
         )}
@@ -70,6 +76,15 @@ const App = () => {
 
   useEffect(getPersonList, [])
 
+  const removePerson = (id, name) => {
+    if (window.confirm(`Delete ${name}?`)) {
+      databaseservice
+        .deleteObject(id)
+        .then(() => {
+          setPersons(prev => prev.filter(person => person.id !== id))
+        })
+    }
+  }
   const addPerson = (person) => {
     databaseservice.create(person)
       .then(data => {
@@ -110,7 +125,7 @@ const App = () => {
         newNumber={newNumber}
         numberInputChange={handleNumberInputChange}
       />
-      <Persons personsToShow={personsToShow} />
+      <Persons personsToShow={personsToShow} onDelete={removePerson} />
     </div>
   )
 }

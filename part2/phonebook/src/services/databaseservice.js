@@ -22,8 +22,11 @@ const update = (id, newObject) => {
     })
 }
 
+const deleteObject = (id) => axios.delete(`${baseUrl}/${id}`)
+
 export default {
     getAll: getAll,
     create: create,
-    update: update
+    update: update,
+    deleteObject: deleteObject
 }
