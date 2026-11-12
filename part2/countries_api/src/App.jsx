@@ -1,0 +1,118 @@
+import { useState, useEffect } from 'react'
+import getCountrieAPI from './services/getCountrieAPI'
+
+
+
+
+
+
+const FilterSection = ({ newFilter, handleInputChange }) => {
+  return (
+    <div>
+      find countries<input value={newFilter} onChange={handleInputChange} />
+    </div>
+  )
+}
+
+const SearchResults = ({ filteredList }) => {
+
+  if (filteredList.length === 250) {
+    return (
+      <div></div>
+    )
+  }
+  if (filteredList.length > 10) {
+    return (
+      <p>Too many results found: Results found {filteredList.length}</p>
+    )
+  }
+
+  if (filteredList.length === 0) {
+    return <p>No matches</p>
+  }
+
+  if (filteredList.length === 1) {
+    return <CountryInformation country={filteredList[0]} />
+  }
+
+  return (
+    <ul>
+      {filteredList.map(country => (
+        <FilterItem key={country.cca3} country={country} />
+      ))}
+    </ul>
+  )
+}
+
+const FilterItem = ({ country }) => {
+  return (
+    <li>{country.name.common}</li>
+  )
+
+}
+
+const CountryInformation = ({ country }) => {
+  return (
+    <div>
+      <h1>{country.name.common}</h1>
+      <div>
+        <p>Capital: {country.capital?.join(', ')}</p>
+        <p>Area: {country.area}</p>
+      </div>
+      <div>
+        <h1>Languages</h1>
+        <div>
+          <ul>
+            {Object.values(country.languages).map(language => (
+              <li key={language}>{language}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <img src={country.flags.png} alt={country.flags.alt} />
+        </div>
+
+      </div>
+    </div>
+  )
+}
+
+
+
+
+function App() {
+  const [countryList, setCountryList] = useState([])
+  const [newFilter, setNewFilter] = useState("")
+
+  const filteredList = countryList.filter(country =>
+    country.name.common.toLowerCase().includes(newFilter.toLowerCase()) ||
+    country.name.official.toLowerCase().includes(newFilter.toLowerCase())
+  )
+
+  const handleInputChange = (event) => {
+    // console.log(event.target.value)
+    setNewFilter(event.target.value)
+  }
+
+
+  useEffect(() => {
+    getCountrieAPI.getAllCountyNames()
+      .then(response => {
+        setCountryList(response)
+      })
+  }, [])
+
+
+
+
+
+  return (
+    <div>
+      <h1>Hello</h1>
+      <FilterSection newFilter={newFilter} handleInputChange={handleInputChange} ></FilterSection>
+      <SearchResults filteredList={filteredList}></SearchResults>
+    </div>
+  )
+}
+
+export default App
