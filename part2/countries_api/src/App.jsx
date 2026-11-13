@@ -14,12 +14,10 @@ const FilterSection = ({ newFilter, handleInputChange }) => {
   )
 }
 
-const SearchResults = ({ filteredList }) => {
+const SearchResults = ({ filteredList, newFilter, selectCountryInput }) => {
 
-  if (filteredList.length === 250) {
-    return (
-      <div></div>
-    )
+  if (newFilter === '') {
+    return null
   }
   if (filteredList.length > 10) {
     return (
@@ -38,15 +36,19 @@ const SearchResults = ({ filteredList }) => {
   return (
     <ul>
       {filteredList.map(country => (
-        <FilterItem key={country.cca3} country={country} />
+        <FilterItem key={country.cca3} country={country} selectCountryInput={selectCountryInput} />
       ))}
     </ul>
   )
 }
 
-const FilterItem = ({ country }) => {
+const FilterItem = ({ country, selectCountryInput }) => {
   return (
-    <li>{country.name.common}</li>
+    <li>{country.name.common}
+      <button onClick={() => selectCountryInput(country.name.common)}>
+        Show
+      </button>
+    </li>
   )
 
 }
@@ -63,13 +65,13 @@ const CountryInformation = ({ country }) => {
         <h1>Languages</h1>
         <div>
           <ul>
-            {Object.values(country.languages).map(language => (
+            {Object.values(country.languages ?? {}).map(language => (
               <li key={language}>{language}</li>
             ))}
           </ul>
         </div>
         <div>
-          <img src={country.flags.png} alt={country.flags.alt} />
+          <img src={country.flags.png} />
         </div>
 
       </div>
@@ -83,20 +85,25 @@ const CountryInformation = ({ country }) => {
 function App() {
   const [countryList, setCountryList] = useState([])
   const [newFilter, setNewFilter] = useState("")
+  // const [filteredList, setFilteredList] = useState([])
 
   const filteredList = countryList.filter(country =>
     country.name.common.toLowerCase().includes(newFilter.toLowerCase()) ||
     country.name.official.toLowerCase().includes(newFilter.toLowerCase())
   )
 
+
   const handleInputChange = (event) => {
-    // console.log(event.target.value)
     setNewFilter(event.target.value)
+  }
+
+  const selectCountryInput = (name) => {
+    setNewFilter(name)
   }
 
 
   useEffect(() => {
-    getCountrieAPI.getAllCountyNames()
+    getCountrieAPI.getAllCountryNames()
       .then(response => {
         setCountryList(response)
       })
@@ -110,7 +117,7 @@ function App() {
     <div>
       <h1>Hello</h1>
       <FilterSection newFilter={newFilter} handleInputChange={handleInputChange} ></FilterSection>
-      <SearchResults filteredList={filteredList}></SearchResults>
+      <SearchResults filteredList={filteredList} newFilter={newFilter} selectCountryInput={selectCountryInput} />
     </div>
   )
 }
