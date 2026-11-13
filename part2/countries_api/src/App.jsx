@@ -30,7 +30,7 @@ const SearchResults = ({ filteredList, newFilter, selectCountryInput }) => {
   }
 
   if (filteredList.length === 1) {
-    return <CountryInformation country={filteredList[0]} />
+    return <CountryInformation key={filteredList[0].cca3} country={filteredList[0]} />
   }
 
   return (
@@ -54,6 +54,18 @@ const FilterItem = ({ country, selectCountryInput }) => {
 }
 
 const CountryInformation = ({ country }) => {
+  const [weather, setWeather] = useState(null)
+  const [lat, lon] = country.capitalInfo?.latlng ?? country.latlng ?? []
+
+  useEffect(() => {
+    if (lat === undefined) return
+    getCountrieAPI.getWeather(lat, lon)
+      .then(data => {
+        setWeather(data)
+      })
+  }, [lat, lon])
+
+
   return (
     <div>
       <h1>{country.name.common}</h1>
@@ -73,8 +85,14 @@ const CountryInformation = ({ country }) => {
         <div>
           <img src={country.flags.png} />
         </div>
-
       </div>
+      {weather && (
+        <div>
+          <h2>Weather in {country.capital?.[0]}</h2>
+          <p>Temperature: {weather.current.temperature_2m} {weather.current_units.temperature_2m}</p>
+          <p>Wind: {weather.current.wind_speed_10m} {weather.current_units.wind_speed_10m}</p>
+        </div>
+      )}
     </div>
   )
 }
@@ -88,8 +106,7 @@ function App() {
   // const [filteredList, setFilteredList] = useState([])
 
   const filteredList = countryList.filter(country =>
-    country.name.common.toLowerCase().includes(newFilter.toLowerCase()) ||
-    country.name.official.toLowerCase().includes(newFilter.toLowerCase())
+    country.name.common.toLowerCase().includes(newFilter.toLowerCase())
   )
 
 
