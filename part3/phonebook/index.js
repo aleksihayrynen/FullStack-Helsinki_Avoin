@@ -25,7 +25,19 @@ let notes = [
 ]
 
 app.get('/', (request, response) => {
-    response.send('<h1>Hello World!</h1>')
+    response.send('<h1>This phonebook ;D</h1>')
+})
+
+app.get('/info', (request, response) => {
+    const time = new Date()
+    const amount = notes.length
+
+    console.log('time:', time, 'amount:', amount)
+
+    response.send(
+        `<p>Phonebook has info for ${amount} people</p>
+         <p>${time}</p>`
+    )
 })
 
 app.get('/api/notes', (request, response) => {
