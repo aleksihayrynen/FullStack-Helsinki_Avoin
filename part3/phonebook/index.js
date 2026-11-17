@@ -1,7 +1,14 @@
 const express = require('express')
 const app = express()
+app.use(express.json())
 
-let notes = [
+function getRandomInt(min, max) {
+    const minCeiled = Math.ceil(min);
+    const maxFloored = Math.floor(max);
+    return Math.floor(Math.random() * (maxFloored - minCeiled) + minCeiled); // The maximum is exclusive and the minimum is inclusive
+}
+
+let persons = [
     {
         "id": "1",
         "name": "Arto Hellas",
@@ -30,7 +37,7 @@ app.get('/', (request, response) => {
 
 app.get('/info', (request, response) => {
     const time = new Date()
-    const amount = notes.length
+    const amount = persons.length
 
     console.log('time:', time, 'amount:', amount)
 
@@ -40,9 +47,62 @@ app.get('/info', (request, response) => {
     )
 })
 
-app.get('/api/notes', (request, response) => {
-    response.json(notes)
+app.get('/api/persons', (request, response) => {
+    response.json(persons)
 })
+
+app.delete('/api/persons/:id', (request, response) => {
+    const id = request.params.id
+    persons = persons.filter(person => person.id !== id)
+
+    if (person) {
+        response.status(204).end()
+    }
+    else {
+        response.status(404).end()
+    }
+})
+
+app.get('/api/persons/:id', (request, response) => {
+    const id = request.params.id
+    const person = persons.find(person => person.id === id)
+
+    if (!person) {
+        return response.status(404).end()
+    }
+    else {
+        response.json(person)
+    }
+
+
+})
+
+app.post('/api/persons', (request, response) => {
+    const body = request.body
+
+    if (!body.name || !body.number) {
+        return response.status(400).json({
+            error: 'name or number missing'
+        })
+    }
+
+    if (persons.some(person => person.name === body.name)) {
+        return response.status(400).json({
+            error: 'name must be unique'
+        })
+    }
+
+    const personObject = {
+        name: body.name,
+        number: body.number,
+        id: String(getRandomInt(1, 10000000))
+    }
+
+    persons = persons.concat(personObject)
+
+    response.json(personObject)
+})
+
 
 const PORT = 3001
 app.listen(PORT, () => {
