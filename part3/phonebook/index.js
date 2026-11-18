@@ -3,8 +3,9 @@ const express = require('express')
 
 const app = express()
 
-app.use(express.json())
 
+app.use(express.json())
+app.use(express.static('dist'))
 app.use(morgan((tokens, req, res) => {
     return [
         tokens.method(req, res),
@@ -56,9 +57,9 @@ let persons = [
     }
 ]
 
-app.get('/', (request, response) => {
-    response.send('<h1>This phonebook ;D</h1>')
-})
+// app.get('/', (request, response) => {
+//     response.send('<h1>This phonebook ;D</h1>')
+// })
 
 app.get('/info', (request, response) => {
     const time = new Date()
@@ -78,14 +79,14 @@ app.get('/api/persons', (request, response) => {
 
 app.delete('/api/persons/:id', (request, response) => {
     const id = request.params.id
-    persons = persons.filter(person => person.id !== id)
+    const person = persons.find(p => p.id === id)
 
-    if (person) {
-        response.status(204).end()
+    if (!person) {
+        return response.status(404).end()
     }
-    else {
-        response.status(404).end()
-    }
+
+    persons = persons.filter(p => p.id !== id)
+    response.status(204).end()
 })
 
 app.get('/api/persons/:id', (request, response) => {
@@ -100,6 +101,24 @@ app.get('/api/persons/:id', (request, response) => {
     }
 
 
+})
+
+app.put('/api/persons/:id', (request, response) => {
+    const id = request.params.id
+    const body = request.body
+
+    if (!body.name || !body.number) {
+        return response.status(400).json({ error: 'name or number missing' })
+    }
+
+    const existing = persons.find(p => p.id === id)
+    if (!existing) {
+        return response.status(404).end()
+    }
+
+    const updated = { ...existing, name: body.name, number: body.number }
+    persons = persons.map(p => p.id === id ? updated : p)
+    response.json(updated)
 })
 
 app.post('/api/persons', (request, response) => {
