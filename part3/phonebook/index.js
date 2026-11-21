@@ -8,124 +8,122 @@ const app = express()
 app.use(express.json())
 app.use(express.static('dist'))
 app.use(morgan((tokens, req, res) => {
-    return [
-        tokens.method(req, res),
-        tokens.url(req, res),
-        tokens.status(req, res),
-        tokens.res(req, res, 'content-length'),
-        '-',
-        tokens['response-time'](req, res) + ' ms',
-        JSON.stringify(req.body)
-    ].join(' ')
+  return [
+    tokens.method(req, res),
+    tokens.url(req, res),
+    tokens.status(req, res),
+    tokens.res(req, res, 'content-length'),
+    '-',
+    tokens['response-time'](req, res) + ' ms',
+    JSON.stringify(req.body)
+  ].join(' ')
 }))
 
-// app.get('/', (request, response) => {
-//     response.send('<h1>This phonebook ;D</h1>')
-// })
-
 app.get('/info', (request, response, next) => {
-    Person.countDocuments({})
-        .then(amount => {
-            response.send(
-                `<p>Phonebook has info for ${amount} people</p>
+  Person.countDocuments({})
+    .then(amount => {
+      response.send(
+        `<p>Phonebook has info for ${amount} people</p>
                  <p>${new Date()}</p>`
-            )
-        })
-        .catch(error => next(error))
+      )
+    })
+    .catch(error => next(error))
 })
 
 app.get('/api/persons', (request, response, next) => {
-    Person.find({})
-        .then(persons => response.json(persons))
-        .catch(error => next(error))
+  Person.find({})
+    .then(persons => response.json(persons))
+    .catch(error => next(error))
 })
 
 app.get('/api/persons/:id', (request, response, next) => {
-    Person.findById(request.params.id)
-        .then(person => {
-            if (person) {
-                response.json(person)
-            } else {
-                response.status(404).end()
-            }
-        })
-        .catch(error => next(error))
+  Person.findById(request.params.id)
+    .then(person => {
+      if (person) {
+        response.json(person)
+      } else {
+        response.status(404).end()
+      }
+    })
+    .catch(error => next(error))
 })
 
 app.post('/api/persons', (request, response, next) => {
-    const { name, number } = request.body
+  const { name, number } = request.body
 
-    if (!name || !number) {
-        return response.status(400).json({ error: 'name or number missing' })
-    }
+  const person = new Person({ name, number })
 
-    Person.findOne({ name })
-        .then(existing => {
-            if (existing) {
-                return response.status(400).json({ error: 'name must be unique' })
-            }
+  // validate first, so missing/invalid fields are reported by the schema
+  person.validate()
+    .then(() => Person.findOne({ name }))
+    .then(existing => {
+      if (existing) {
+        return response.status(400).json({ error: 'name must be unique' })
+      }
 
-            return new Person({ name, number }).save()
-                .then(savedPerson => response.json(savedPerson))
-        })
-        .catch(error => next(error))
+      return person.save()
+        .then(savedPerson => response.json(savedPerson))
+    })
+    .catch(error => next(error))
 })
 
 app.put('/api/persons/:id', (request, response, next) => {
-    const { name, number } = request.body
+  const { name, number } = request.body
 
-    if (!name || !number) {
-        return response.status(400).json({ error: 'name or number missing' })
-    }
+  // update validators don't catch fields left out of the request
+  if (!name || !number) {
+    return response.status(400).json({ error: 'name or number missing' })
+  }
 
-    Person.findByIdAndUpdate(
-        request.params.id,
-        { name, number },
-        { new: true }
-    )
-        .then(updatedPerson => {
-            if (updatedPerson) {
-                response.json(updatedPerson)
-            } else {
-                response.status(404).end()
-            }
-        })
-        .catch(error => next(error))
+  Person.findByIdAndUpdate(
+    request.params.id,
+    { name, number },
+    { new: true, runValidators: true, context: 'query' }
+  )
+    .then(updatedPerson => {
+      if (updatedPerson) {
+        response.json(updatedPerson)
+      } else {
+        response.status(404).end()
+      }
+    })
+    .catch(error => next(error))
 })
 
 app.delete('/api/persons/:id', (request, response, next) => {
-    Person.findByIdAndDelete(request.params.id)
-        .then(deletedPerson => {
-            if (deletedPerson) {
-                response.status(204).end()
-            } else {
-                response.status(404).end()
-            }
-        })
-        .catch(error => next(error))
+  Person.findByIdAndDelete(request.params.id)
+    .then(deletedPerson => {
+      if (deletedPerson) {
+        response.status(204).end()
+      } else {
+        response.status(404).end()
+      }
+    })
+    .catch(error => next(error))
 })
 
 const unknownEndpoint = (request, response) => {
-    response.status(404).send({ error: 'unknown endpoint' })
+  response.status(404).send({ error: 'unknown endpoint' })
 }
 
 app.use(unknownEndpoint)
 
 const errorHandler = (error, request, response, next) => {
-    console.log(error.message)
+  console.log(error.message)
 
-    if (error.name === 'CastError') {
-        return response.status(400).send({ error: 'malformatted id' })
-    }
+  if (error.name === 'CastError') {
+    return response.status(400).send({ error: 'malformatted id' })
+  } else if (error.name === 'ValidationError') {
+    const messages = Object.values(error.errors).map(e => e.message)
+    return response.status(400).json({ error: messages.join(', ') })
+  }
 
-    response.status(500).send({ error: 'something went wrong' })
+  response.status(500).send({ error: 'something went wrong' })
 }
 
 app.use(errorHandler)
 
 const PORT = process.env.PORT
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`)
+  console.log(`Server running on port ${PORT}`)
 })
-
-//is working now ;D

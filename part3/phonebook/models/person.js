@@ -2,13 +2,10 @@ const mongoose = require('mongoose')
 
 mongoose.set('strictQuery', false)
 
-
 const url = process.env.MONGODB_URI
 
-// console.log('connecting to', url)
 mongoose.connect(url, { family: 4 })
-
-  .then(result => {
+  .then(() => {
     console.log('connected to MongoDB')
   })
   .catch(error => {
@@ -16,8 +13,20 @@ mongoose.connect(url, { family: 4 })
   })
 
 const personSchema = new mongoose.Schema({
-  name: String,
-  number: String
+  name: {
+    type: String,
+    minLength: [3, 'Name must be at least 3 characters long'],
+    required: [true, 'Name is required']
+  },
+  number: {
+    type: String,
+    minLength: [8, 'Number must be at least 8 characters long'],
+    required: [true, 'Number is required'],
+    validate: {
+      validator: v => /^\d{2,3}-\d+$/.test(v), // 2-3 digits then -
+      message: props => `${props.value} is not a valid phone number (use format 09-1234567)`
+    }
+  }
 })
 
 personSchema.set('toJSON', {
@@ -27,6 +36,5 @@ personSchema.set('toJSON', {
     delete returnedObject.__v
   }
 })
-
 
 module.exports = mongoose.model('Person', personSchema)

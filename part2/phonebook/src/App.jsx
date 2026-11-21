@@ -119,7 +119,8 @@ const App = () => {
         showNotification(`Added ${data.name}`, 'success')
       })
       .catch(error => {
-        showNotification(`Could not add ${person.name}`, 'error')
+        const message = error.response?.data?.error || `Could not add ${person.name}`
+        showNotification(message, 'error')
       })
   }
 
@@ -133,11 +134,16 @@ const App = () => {
         showNotification(`Updated ${data.name}`, 'success')
       })
       .catch(error => {
-        showNotification(
-          `Information of ${replaceObject.name} has already been removed from server `,
-          'error'
-        )
-        setPersons(prev => prev.filter(person => person.id !== id))
+        if (error.response?.status === 404) {
+          showNotification(
+            `Information of ${replaceObject.name} has already been removed from server`,
+            'error'
+          )
+          setPersons(prev => prev.filter(person => person.id !== id))
+        } else {
+          const message = error.response?.data?.error || `Could not update ${replaceObject.name}`
+          showNotification(message, 'error')
+        }
       })
   }
 
