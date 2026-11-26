@@ -1,0 +1,13 @@
+### Get all blogs
+GET http://localhost:3003/api/blogs
+
+### Add a blog
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Uusii juttuja",
+  "author": "Teppo Testaaja",
+  "url": "testi.blogi.fi",
+  "likes": 5
+}
