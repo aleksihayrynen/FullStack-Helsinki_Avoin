@@ -1,13 +1,27 @@
 ### Get all blogs
 GET http://localhost:3003/api/blogs
 
+### Get one blog
+GET http://localhost:3003/api/blogs/6b08a5b6bad4bab1bdfabd8f
+
+### Update a blog
+PUT http://localhost:3003/api/blogs/6b08a5b6bad4bab1bdfabd8f
+Content-Type: application/json
+
+{
+  "title": "Vaihdettu title",
+  "author": "Teppo Testaaja",
+  "url": "http://jotain.com",
+  "likes": 99
+}
+
 ### Add a blog
 POST http://localhost:3003/api/blogs
 Content-Type: application/json
 
 {
-  "title": "Uusii juttuja",
-  "author": "Teppo Testaaja",
-  "url": "testi.blogi.fi",
-  "likes": 5
+  "title": "Toinen ",
+  "author": "Testaaja",
+  "url": "2.22.fi",
+  "likes": 2
 }
