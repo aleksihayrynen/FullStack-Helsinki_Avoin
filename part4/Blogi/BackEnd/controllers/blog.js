@@ -23,11 +23,16 @@ blogsRouter.post('/', async (request, response, next) => {
         title: body.title,
         author: body.author,
         url: body.url,
-        likes: body.likes,
+        likes: body.likes || 0, //if empty the default model value will be used 0
     })
 
-    const savedBlog = await blog.save()
-    response.status(201).json(savedBlog)
+    try {
+        const savedBlog = await blog.save()  //save has the validate() automatically
+        response.status(201).json(savedBlog)
+    }
+    catch (error) {
+        next(error)  //return 400 from the validation error middleware
+    }
 })
 
 blogsRouter.delete('/:id', (request, response, next) => {

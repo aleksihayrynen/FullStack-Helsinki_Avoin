@@ -65,6 +65,28 @@ describe('API test', () => {  //was done before  ;()
         assert.strictEqual(response.body.length, dummyBlogs.length + 1)
         assert(titles.includes('New blog'))
     })
+
+    test.only('Adding a block with empty like value', async () => {
+        const newBlog = {
+            title: 'Empty test',
+            author: 'tester',
+            url: 'http://nolikes.com',
+            likes: ""
+        }
+
+        await api
+            .post('/api/blogs')
+            .send(newBlog)
+            .expect(201)
+            .expect('Content-Type', /application\/json/)
+
+        const response = await api.get('/api/blogs')
+        const addedBlog = response.body.find(blog => blog.title === 'Empty test')
+
+        assert.strictEqual(response.body.length, dummyBlogs.length + 1)
+        assert.ok(addedBlog)
+        assert.strictEqual(addedBlog.likes, 0)
+    })
 })
 
 

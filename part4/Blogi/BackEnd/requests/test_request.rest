@@ -25,3 +25,14 @@ Content-Type: application/json
   "url": "2.22.fi",
   "likes": 2
 }
+
+### Add an empty blog
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "",
+  "url": "2.22.fi",
+  "likes": 0
+}
