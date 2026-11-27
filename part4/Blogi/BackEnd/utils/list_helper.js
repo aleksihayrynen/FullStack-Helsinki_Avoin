@@ -1,24 +1,51 @@
+const _ = require('lodash')
+
 const dummy = (blogs) => {
-    //TODO: palauttaa aina 1 eli testataan vain funktioita
+    return 1
 }
 
 const totalLikes = (blogs) => {
-    //TODO: palauttaa blogien yhteenlaskettujen tykkäysten eli likejen määrän
-
-    //Määrittele funktiolle sopivat testit. 
-    // Funktion testit kannattaa laittaa describe-lohkoon jolloin testien tulostus ryhmittyy miellyttävästi:
+    return blogs.reduce((sum, blog) => sum + blog.likes, 0)
 }
 
 const favouriteBlog = (blogs) => {
-    //TODO: palauttaa login millä on eniten tykkäyksiä
+    if (blogs.length === 0) {
+        return null
+    }
+
+    const blogLikesArray = blogs.map(blog => blog.likes)
+    const maxLikes = blogLikesArray.reduce((a, b) => Math.max(a, b), -Infinity)
+    const largestIndex = blogLikesArray.indexOf(maxLikes)
+    const favourite = blogs[largestIndex]
+
+    return blogs[largestIndex]
 }
 
 const mostBlogs = (blogs) => {
-    //TODO: palauttaa henkilön, jolla on eniten blogeja. Täytyy käydä objektit läpi
+  if (blogs.length === 0) {
+    return null
+  }
+
+  const counts = _.countBy(blogs, 'author')
+  const topAuthor = _.maxBy(Object.keys(counts), (author) => counts[author])
+
+  return { author: topAuthor, blogs: counts[topAuthor] }
 }
 
 const mostLikes = (blogs) => {
-    //TODO: palauttaa henkilön, jolla on eniten tykkäyksiä. Täytyy käydä objektit läpi. 
+  if (blogs.length === 0) {
+    return null
+  }
+
+  const blogsByAuthor = _.groupBy(blogs, 'author')
+
+  const likesByAuthor = _.mapValues(blogsByAuthor, (authorBlogs) => {
+    return _.sumBy(authorBlogs, 'likes')
+  })
+
+  const topAuthor = _.maxBy(Object.keys(likesByAuthor), (author) => likesByAuthor[author])
+
+  return { author: topAuthor, likes: likesByAuthor[topAuthor] }
 }
 
 
