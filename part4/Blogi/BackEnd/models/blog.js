@@ -7,9 +7,12 @@ const blogSchema = new mongoose.Schema({
     },
     author: {
         type: String,
-        required: [true, "Author is required"]
+        // required: [true, "Author is required"]
     },
-    url: String,
+    url: {
+        type: String,
+        required: [true, "URL is required"]
+    },
     likes: { type: Number, default: 0 },
 })
 

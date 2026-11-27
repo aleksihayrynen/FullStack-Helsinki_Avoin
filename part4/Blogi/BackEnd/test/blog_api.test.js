@@ -3,37 +3,42 @@ const mongoose = require('mongoose')
 const supertest = require('supertest')
 const assert = require('node:assert')
 const app = require('../app')
-const Blog = require("../models/blog")
+const Blog = require('../models/blog')
 
 const api = supertest(app)
 
 const dummyBlogs = [
     {
-        title: "testiDB Blogi",
-        author: "mina",
-        url: "http://väärin.fi",
+        title: 'testiDB Blogi',
+        author: 'mina',
+        url: 'http://väärin.fi',
         likes: 4,
     },
     {
-        title: "Toinen testi",
-        author: "jee",
-        url: "http://adagsghdfg.fi",
+        title: 'Toinen testi',
+        author: 'jee',
+        url: 'http://adagsghdfg.fi',
         likes: 19,
     },
 ]
-
-
 
 beforeEach(async () => {
     await Blog.deleteMany({})
     await Blog.insertMany(dummyBlogs)
 })
 
-describe('API test', () => {  //was done before  ;()
+describe('blogs API', () => {
     test('all blogs are returned', async () => {
         const response = await api.get('/api/blogs')
 
         assert.strictEqual(response.body.length, dummyBlogs.length)
+    })
+
+    test('blogs are returned as json', async () => {
+        await api
+            .get('/api/blogs')
+            .expect(200)
+            .expect('Content-Type', /application\/json/)
     })
 
     test('blogs have a field named id, not _id', async () => {
@@ -66,12 +71,12 @@ describe('API test', () => {  //was done before  ;()
         assert(titles.includes('New blog'))
     })
 
-    test.only('Adding a block with empty like value', async () => {
+    test('adding a blog with empty like value gives 0 likes', async () => {
         const newBlog = {
-            title: 'Empty test',
+            title: 'Empty like',
             author: 'tester',
             url: 'http://nolikes.com',
-            likes: ""
+            likes: '',
         }
 
         await api
@@ -81,17 +86,102 @@ describe('API test', () => {  //was done before  ;()
             .expect('Content-Type', /application\/json/)
 
         const response = await api.get('/api/blogs')
-        const addedBlog = response.body.find(blog => blog.title === 'Empty test')
+        const addedBlog = response.body.find(blog => blog.title === 'Empty like')
 
         assert.strictEqual(response.body.length, dummyBlogs.length + 1)
         assert.ok(addedBlog)
         assert.strictEqual(addedBlog.likes, 0)
     })
+
+    test('a blog without title is not added', async () => {
+        const newBlog = {
+            author: 'tester',
+            url: 'http://notitle.com',
+            likes: 5,
+        }
+
+        await api
+            .post('/api/blogs')
+            .send(newBlog)
+            .expect(400)
+            .expect('Content-Type', /application\/json/)
+
+        const response = await api.get('/api/blogs')
+        assert.strictEqual(response.body.length, dummyBlogs.length)
+    })
+
+    test('a blog without url is not added', async () => {
+        const newBlog = {
+            title: 'No url',
+            author: 'tester',
+            likes: 5,
+        }
+
+        await api
+            .post('/api/blogs')
+            .send(newBlog)
+            .expect(400)
+            .expect('Content-Type', /application\/json/)
+
+        const response = await api.get('/api/blogs')
+        assert.strictEqual(response.body.length, dummyBlogs.length)
+    })
+
+    test('using put to change values', async () => {
+        const blogsAtStart = await api.get('/api/blogs')
+        const blogToUpdate = blogsAtStart.body[0]
+
+        const updatedData = {
+            title: 'Put Test',
+            author: 'tester',
+            url: 'http://updaters.com',
+            likes: 4812,
+        }
+
+        await api
+            .put(`/api/blogs/${blogToUpdate.id}`)
+            .send(updatedData)
+            .expect(200)
+            .expect('Content-Type', /application\/json/)
+
+        const response = await api.get('/api/blogs')
+        const checkBlog = response.body.find(blog => blog.id === blogToUpdate.id)
+
+        assert.strictEqual(response.body.length, dummyBlogs.length)
+        assert.strictEqual(checkBlog.title, 'Put Test')
+        assert.strictEqual(checkBlog.likes, 4812)
+    })
+
+    test('a blog can be deleted', async () => {
+        const blogsAtStart = await api.get('/api/blogs')
+        const blogToDelete = blogsAtStart.body[0]
+
+        await api
+            .delete(`/api/blogs/${blogToDelete.id}`)
+            .expect(204)
+
+        const blogsAtEnd = await api.get('/api/blogs')
+        const titles = blogsAtEnd.body.map(blog => blog.title)
+
+        assert.strictEqual(blogsAtEnd.body.length, dummyBlogs.length - 1)
+        assert(!titles.includes(blogToDelete.title))
+    })
+
+    test('deleting with a malformatted id returns 400', async () => {
+        await api
+            .delete('/api/blogs/123')
+            .expect(400)
+    })
+
+    test('deleting a non-existing id returns 204 and changes nothing', async () => {
+        await api
+            .delete('/api/blogs/5a3d5da590700081a82a3445')
+            .expect(204)
+
+        const blogsAtEnd = await api.get('/api/blogs')
+        assert.strictEqual(blogsAtEnd.body.length, dummyBlogs.length)
+    })
 })
-
-
-
-
 
 after(async () => {
     await mongoose.connection.close()
