@@ -7,6 +7,8 @@ const blogsRouter = require('./controllers/blog')
 
 const app = express()
 
+logger.info('NODE_ENV:', process.env.NODE_ENV)
+logger.info('URI defined:', Boolean(config.MONGODB_URI))
 logger.info('connecting to MongoDB')
 mongoose
     .connect(config.MONGODB_URI, { family: 4 })
