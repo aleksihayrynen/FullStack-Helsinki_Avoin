@@ -29,7 +29,7 @@ beforeEach(async () => {
     await Blog.insertMany(dummyBlogs)
 })
 
-describe('API test', () => {
+describe('API test', () => {  //was done before  ;()
     test('all blogs are returned', async () => {
         const response = await api.get('/api/blogs')
 
