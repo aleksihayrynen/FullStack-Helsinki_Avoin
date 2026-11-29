@@ -1,5 +1,7 @@
 const blogsRouter = require('express').Router()
+
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 blogsRouter.get('/', async (request, response, next) => {
     try {
@@ -27,7 +29,13 @@ blogsRouter.get('/:id', async (request, response, next) => {
 blogsRouter.post('/', async (request, response, next) => {
     const body = request.body
 
+    const user = await User.findById(body.userId)
+    if (!user) {
+        return response.status(400).json({ error: 'userId missing or not valid' })
+    }
+
     const blog = new Blog({
+        user: user._id,
         title: body.title,
         author: body.author,
         url: body.url,
@@ -36,6 +44,8 @@ blogsRouter.post('/', async (request, response, next) => {
 
     try {
         const savedBlog = await blog.save() // save() validates automatically
+        user.blogs = user.blogs.concat(savedBlog._id)
+        await user.save()
         response.status(201).json(savedBlog)
     } catch (error) {
         next(error) // ValidationError becomes a 400 in errorHandler
