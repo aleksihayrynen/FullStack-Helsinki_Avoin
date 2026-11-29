@@ -52,10 +52,12 @@ describe('blogs API', () => {
 
     test('a valid blog can be added', async () => {
         const newBlog = {
+            userId : "",  // tämä pitää saada selville
             title: 'New blog',
             author: 'tester',
             url: 'http://example.com',
-            likes: 3,
+            likes: 3
+            
         }
 
         await api

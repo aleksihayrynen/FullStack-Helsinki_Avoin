@@ -1,6 +1,10 @@
 const mongoose = require('mongoose')
 
 const blogSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
     title: {
         type: String,
         required: [true, "Title is required"]
@@ -14,10 +18,7 @@ const blogSchema = new mongoose.Schema({
         required: [true, "URL is required"]
     },
     likes: { type: Number, default: 0 },
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-    }
+
 })
 
 blogSchema.set('toJSON', {

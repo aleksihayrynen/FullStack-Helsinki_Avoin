@@ -9,7 +9,7 @@ PUT http://localhost:3003/api/blogs/6b08a5b6bad4bab1bdfabd8f
 Content-Type: application/json
 
 {
-  "title": "Vaihdettu title",
+  "title": "ok",
   "author": "Teppo Testaaja",
   "url": "http://jotain.com",
   "likes": 99
