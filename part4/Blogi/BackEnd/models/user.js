@@ -3,15 +3,18 @@ const mongoose = require('mongoose')
 const userSchema = new mongoose.Schema({
   username: {
     type: String,
+    minLength: [3, 'Username must be minimum 3 characters'],
     required: true,
     unique: true // this ensures the uniqueness of username
   },
   name: String,
-  passwordHash: String,
-  notes: [
+  passwordHash: {
+    type: String,
+  },
+  blogs: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Note'
+      ref: 'Blog'
     }
   ],
 })

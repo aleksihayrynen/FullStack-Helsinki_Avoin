@@ -7,10 +7,10 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test-only": "cross-env NODE_ENV=test node --test --test-only",
+    "test-only": "cross-env NODE_ENV=test node --test --test-concurrency=1 --test-only",
     "start": "cross-env NODE_ENV=production node index.js",
     "dev": "cross-env NODE_ENV=development node --watch index.js",
-    "test": "cross-env NODE_ENV=test node --test"
+    "test": "cross-env NODE_ENV=test node --test --test-concurrency=1"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

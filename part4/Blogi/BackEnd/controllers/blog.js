@@ -15,7 +15,7 @@ const getTokenFrom = request => {
 
 blogsRouter.get('/', async (request, response, next) => {
     try {
-        const blogs = await Blog.find({})
+        const blogs = await Blog.find({}).populate('user', { username: 1, name: 1, id: 1 })
         response.json(blogs)
     } catch (error) {
         next(error)
@@ -51,7 +51,7 @@ blogsRouter.post('/', async (request, response, next) => {
     const blog = new Blog({
         user: user._id,
         title: body.title,
-        author: body.author,
+        author: user.name,
         url: body.url,
         likes: body.likes || 0, // empty string or missing likes becomes 0. Default value is set to 0 in models also
     })

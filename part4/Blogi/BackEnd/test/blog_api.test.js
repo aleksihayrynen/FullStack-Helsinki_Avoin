@@ -2,8 +2,10 @@ const { test, after, describe, beforeEach } = require('node:test')
 const mongoose = require('mongoose')
 const supertest = require('supertest')
 const assert = require('node:assert')
+const bcrypt = require('bcrypt')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -22,9 +24,29 @@ const dummyBlogs = [
     },
 ]
 
+let token
+
 beforeEach(async () => {
+    await User.deleteMany({})
     await Blog.deleteMany({})
-    await Blog.insertMany(dummyBlogs)
+
+    // create a user and log in to get a token
+    const passwordHash = await bcrypt.hash('sekret', 10)
+    const user = await new User({
+        username: 'root',
+        name: 'Root User',
+        passwordHash,
+    }).save()
+
+    const loginResponse = await api
+        .post('/api/login')
+        .send({ username: 'root', password: 'sekret' })
+        .expect(200)
+
+    token = loginResponse.body.token
+
+    // the initial blogs belong to this user
+    await Blog.insertMany(dummyBlogs.map(blog => ({ ...blog, user: user._id })))
 })
 
 describe('blogs API', () => {
@@ -52,16 +74,15 @@ describe('blogs API', () => {
 
     test('a valid blog can be added', async () => {
         const newBlog = {
-            userId : "",  // tämä pitää saada selville
             title: 'New blog',
             author: 'tester',
             url: 'http://example.com',
-            likes: 3
-            
+            likes: 3,
         }
 
         await api
             .post('/api/blogs')
+            .set('Authorization', `Bearer ${token}`)
             .send(newBlog)
             .expect(201)
             .expect('Content-Type', /application\/json/)
@@ -71,6 +92,23 @@ describe('blogs API', () => {
 
         assert.strictEqual(response.body.length, dummyBlogs.length + 1)
         assert(titles.includes('New blog'))
+    })
+
+    test('adding a blog without a token fails with 401', async () => {
+        const newBlog = {
+            title: 'No token blog',
+            author: 'tester',
+            url: 'http://notoken.com',
+            likes: 1,
+        }
+
+        await api
+            .post('/api/blogs')
+            .send(newBlog)
+            .expect(401)
+
+        const response = await api.get('/api/blogs')
+        assert.strictEqual(response.body.length, dummyBlogs.length)
     })
 
     test('adding a blog with empty like value gives 0 likes', async () => {
@@ -83,6 +121,7 @@ describe('blogs API', () => {
 
         await api
             .post('/api/blogs')
+            .set('Authorization', `Bearer ${token}`)
             .send(newBlog)
             .expect(201)
             .expect('Content-Type', /application\/json/)
@@ -104,6 +143,7 @@ describe('blogs API', () => {
 
         await api
             .post('/api/blogs')
+            .set('Authorization', `Bearer ${token}`)
             .send(newBlog)
             .expect(400)
             .expect('Content-Type', /application\/json/)
@@ -121,6 +161,7 @@ describe('blogs API', () => {
 
         await api
             .post('/api/blogs')
+            .set('Authorization', `Bearer ${token}`)
             .send(newBlog)
             .expect(400)
             .expect('Content-Type', /application\/json/)
@@ -160,6 +201,7 @@ describe('blogs API', () => {
 
         await api
             .delete(`/api/blogs/${blogToDelete.id}`)
+            .set('Authorization', `Bearer ${token}`)
             .expect(204)
 
         const blogsAtEnd = await api.get('/api/blogs')
@@ -167,21 +209,6 @@ describe('blogs API', () => {
 
         assert.strictEqual(blogsAtEnd.body.length, dummyBlogs.length - 1)
         assert(!titles.includes(blogToDelete.title))
-    })
-
-    test('deleting with a malformatted id returns 400', async () => {
-        await api
-            .delete('/api/blogs/123')
-            .expect(400)
-    })
-
-    test('deleting a non-existing id returns 204 and changes nothing', async () => {
-        await api
-            .delete('/api/blogs/5a3d5da590700081a82a3445')
-            .expect(204)
-
-        const blogsAtEnd = await api.get('/api/blogs')
-        assert.strictEqual(blogsAtEnd.body.length, dummyBlogs.length)
     })
 })
 

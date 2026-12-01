@@ -21,7 +21,6 @@ Content-Type: application/json
 
 {
   "title": "Toinen ",
-  "author": "Testaaja",
   "url": "2.22.fi",
   "likes": 2
 }
