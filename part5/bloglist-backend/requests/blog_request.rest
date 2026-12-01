@@ -1,0 +1,37 @@
+### Get all blogs
+GET http://localhost:3003/api/blogs
+
+### Get one blog
+GET http://localhost:3003/api/blogs/6b08a5b6bad4bab1bdfabd8f
+
+### Update a blog
+PUT http://localhost:3003/api/blogs/6b08a5b6bad4bab1bdfabd8f
+Content-Type: application/json
+
+{
+  "title": "ok",
+  "author": "Teppo Testaaja",
+  "url": "http://jotain.com",
+  "likes": 99
+}
+
+### Add a blog
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Toinen ",
+  "url": "2.22.fi",
+  "likes": 2
+}
+
+### Add an empty blog
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "",
+  "url": "2.22.fi",
+  "likes": 0
+}

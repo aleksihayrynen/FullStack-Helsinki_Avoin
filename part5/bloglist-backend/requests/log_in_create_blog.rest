@@ -1,0 +1,35 @@
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "testi",
+  "name": "testi",
+  "password" : "testi"
+}
+
+
+### Login
+# @name login
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{
+  "username": "testi",
+  "password": "testi"
+}
+
+### Add a blog (uses the token from the login request above)
+@token = {{login.response.body.token}}
+
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "REST Client blog",
+  "author": "testi",
+  "url": "http://example.com",
+  "likes": 1
+}
+
+

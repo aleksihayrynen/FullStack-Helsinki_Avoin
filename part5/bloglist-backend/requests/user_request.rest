@@ -1,0 +1,45 @@
+
+
+### Get all users user
+GET http://localhost:3003/api/users
+
+
+### Add a new user
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "testi",
+  "name": "testi",
+  "password" : "testi"
+}
+
+### Create an incorrect short username user
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "T",
+  "name": "Lyhyt nimi",
+  "password" : "testi"
+}
+
+### Create a user without password
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "Taa",
+  "name": "Lyhyt nimi",
+  "password" : ""
+}
+
+
+### Login to user
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{
+  "username": "testi",
+  "password" : "testi"
+}
