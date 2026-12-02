@@ -113,7 +113,7 @@ const App = () => {
       <Notification message={notification.message} type={notification.type} />
 
       {user === null ? (
-        <Togglable buttonLabel="login">
+        <Togglable buttonLabel="login" initiallyVisible={true}>
           <LoginForm login={handleLogin} />
         </Togglable>
       ) : (
