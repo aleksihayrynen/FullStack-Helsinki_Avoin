@@ -17,3 +17,10 @@
     color: #b71c1c;
     border-color: #e53935;
 }
+
+.blog {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
