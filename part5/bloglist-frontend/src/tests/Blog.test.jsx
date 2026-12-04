@@ -23,8 +23,8 @@ describe('<Blog /> single blog view', () => {
     test('shows blog details and likes', () => {
       screen.getByText('Testing React components', { exact: false })
       screen.getByText('http://example.com/testing')
-      screen.getByText('likes 7', { exact: false })
-      screen.getByText('added by Creator Person')
+      screen.getByText('7 likes')
+      screen.getByText('Added by Creator Person')
     })
 
     test('shows no buttons', () => {
