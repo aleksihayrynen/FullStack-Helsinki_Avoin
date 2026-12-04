@@ -9,6 +9,8 @@ import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
+import { Container } from '@mui/material'
+
 import './index.css'
 
 const App = () => {
@@ -117,11 +119,9 @@ const App = () => {
   const blogsSortedByLikes = [...blogs].sort((a, b) => b.likes - a.likes)
 
   return (
-    <div>
+    <Container maxWidth="md" sx={{ py: 3 }}>
       <Menu user={user} onLogout={handleLogout} />
       <Notification message={notification.message} type={notification.type} />
-
-      <h2>blog app</h2>
 
       <Routes>
         <Route path="/" element={<BlogList blogs={blogsSortedByLikes} />} />
@@ -153,7 +153,7 @@ const App = () => {
           }
         />
       </Routes>
-    </div>
+    </Container>
   )
 }
 

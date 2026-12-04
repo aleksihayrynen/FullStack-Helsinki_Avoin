@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom'
+import { Paper, Stack, Typography } from '@mui/material'
 
 const BlogList = ({ blogs }) => (
-    <div>
+    <Stack spacing={1.5}>
+        <Typography variant="h5">blogs</Typography>
         {blogs.map(blog => (
-            <div key={blog.id} className="blog">
-                <Link to={`/blogs/${blog.id}`}>
+            <Paper key={blog.id} className="blog" variant="outlined" sx={{ p: 2 }}>
+                <Typography component={Link} to={`/blogs/${blog.id}`} color="inherit" sx={{ textDecoration: 'none' }}>
                     {blog.title} {blog.author}
-                </Link>
-            </div>
+                </Typography>
+            </Paper>
         ))}
-    </div>
+    </Stack>
 )
 
 export default BlogList
